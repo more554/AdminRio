@@ -1,6 +1,2 @@
-const { contextBridge, ipcRenderer } = require('electron');
-
-contextBridge.exposeInMainWorld('gestion', {
-    listarGastos: () => ipcRenderer.invoke('gastos:listar'),
-    guardarGasto: (datos) => ipcRenderer.invoke('gastos:guardar', datos)
-});
+const {contextBridge,ipcRenderer}=require("electron");
+contextBridge.exposeInMainWorld("gestion",{listar:()=>ipcRenderer.invoke("list"),agregar:m=>ipcRenderer.invoke("add",m),eliminar:id=>ipcRenderer.invoke("delete",id)});

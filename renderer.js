@@ -1,90 +1,17 @@
-const formulario = document.querySelector('#form-gasto');
-const descripcion = document.querySelector('#descripcion');
-const categoria = document.querySelector('#categoria');
-const monto = document.querySelector('#monto');
-const estado = document.querySelector('#estado');
-const botonGuardar = document.querySelector('#btn-guardar');
-const listaGastos = document.querySelector('#lista-gastos');
-const totalGastos = document.querySelector('#total-gastos');
-const cantidadGastos = document.querySelector('#cantidad-gastos');
-
-const formatoMoneda = new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS'
-});
-
-function mostrarGastos(gastos) {
-    listaGastos.replaceChildren();
-
-    if (gastos.length === 0) {
-        const fila = document.createElement('tr');
-        const celda = document.createElement('td');
-        celda.colSpan = 4;
-        celda.className = 'vacio';
-        celda.textContent = 'Todavía no hay gastos registrados.';
-        fila.append(celda);
-        listaGastos.append(fila);
-    } else {
-        gastos.slice().reverse().forEach(gasto => {
-            const fila = document.createElement('tr');
-            const valores = [
-                gasto.descripcion,
-                gasto.categoria,
-                new Date(gasto.fecha).toLocaleString('es-AR'),
-                formatoMoneda.format(gasto.monto)
-            ];
-
-            valores.forEach((valor, indice) => {
-                const celda = document.createElement('td');
-                celda.textContent = valor;
-                if (indice === 3) celda.className = 'derecha importe';
-                fila.append(celda);
-            });
-
-            listaGastos.append(fila);
-        });
-    }
-
-    const total = gastos.reduce((suma, gasto) => suma + gasto.monto, 0);
-    totalGastos.textContent = formatoMoneda.format(total);
-    cantidadGastos.textContent = gastos.length;
-}
-
-async function cargarGastos() {
-    const respuesta = await window.gestion.listarGastos();
-    if (respuesta.ok) mostrarGastos(respuesta.gastos);
-    else estado.textContent = respuesta.mensaje;
-}
-
-formulario.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    botonGuardar.disabled = true;
-    estado.textContent = 'Guardando...';
-
-    const datos = {
-        descripcion: descripcion.value,
-        categoria: categoria.value,
-        monto: Number(monto.value)
-    };
-
-    try {
-        const respuesta = await window.gestion.guardarGasto(datos);
-
-        if (!respuesta.ok) {
-            estado.textContent = respuesta.mensaje;
-            return;
-        }
-
-        formulario.reset();
-        estado.textContent = 'Gasto guardado correctamente.';
-        await cargarGastos();
-    } catch (error) {
-        console.error(error);
-        estado.textContent = 'No se pudo comunicar con Electron.';
-    } finally {
-        botonGuardar.disabled = false;
-    }
-});
-
-document.querySelector('#btn-actualizar').addEventListener('click', cargarGastos);
-cargarGastos();
+const money=n=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(n);
+let moves=[];
+const today=new Date(), todayStr=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+document.querySelector("#date").value=todayStr;
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function periodData(key){if(key==="todo")return moves;let start=new Date();if(key==="mes")start=new Date(start.getFullYear(),start.getMonth(),1);else{start.setDate(start.getDate()-6);start.setHours(0,0,0,0)}return moves.filter(m=>new Date(m.fecha+"T00:00:00")>=start)}
+function totals(a){let i=a.filter(m=>m.tipo==="ingreso").reduce((s,m)=>s+m.importe,0),o=a.filter(m=>m.tipo==="egreso").reduce((s,m)=>s+m.importe,0);return{i,o,b:i-o}}
+function renderEconomy(){let a=periodData(document.querySelector("#period").value),t=totals(a);document.getElementById("in").textContent=money(t.i);document.getElementById("out").textContent=money(t.o);balance.textContent=money(t.b);count.textContent=a.length;rows.innerHTML="";empty.hidden=!!a.length;[...a].sort((x,y)=>y.fecha.localeCompare(x.fecha)).forEach(m=>rows.insertAdjacentHTML("beforeend",`<tr><td>${m.fecha}</td><td>${safe(m.concepto)}</td><td>${safe(m.categoria)}</td><td><span class="pill ${m.tipo}">${m.tipo==="ingreso"?"Ingreso":"Egreso"}</span></td><td class="amount ${m.tipo}">${money(m.importe)}</td><td><button class="del" data-id="${m.id}">×</button></td></tr>`))}
+function renderStats(){let a=periodData(statsperiod.value),t=totals(a);si.textContent=money(t.i);so.textContent=money(t.o);sb.textContent=money(t.b);sc.textContent=a.length;let max=Math.max(t.i,t.o,1);bars.innerHTML=a.length?`<div class="barbox"><span>${money(t.i)}</span><div class="barpair"><div class="bar" style="height:${t.i/max*125}px"></div></div>Ingresos</div><div class="barbox"><span>${money(t.o)}</span><div class="barpair"><div class="bar darkbar" style="height:${t.o/max*125}px"></div></div>Egresos</div>`:'<p class="empty">Agregá movimientos para ver el gráfico.</p>';let cats={};a.filter(m=>m.tipo==="egreso").forEach(m=>cats[m.categoria]=(cats[m.categoria]||0)+m.importe);let entries=Object.entries(cats).sort((x,y)=>y[1]-x[1]),cm=Math.max(...entries.map(x=>x[1]),1);categories.innerHTML=entries.length?entries.map(([k,v])=>`<div class="catrow"><span>${safe(k)}</span><div class="track"><div class="fill" style="width:${v/cm*100}%"></div></div><b>${money(v)}</b></div>`).join(""):'<p class="empty">Todavía no hay egresos registrados.</p>';let top=entries[0],ratio=t.i?Math.round(t.o/t.i*100):null;insights.innerHTML=`<div><b>Resultado</b>${t.b>0?"El balance es positivo.":t.b<0?"Los egresos superan a los ingresos.":"Ingresos y egresos están equilibrados."}</div><div><b>Mayor egreso</b>${top?safe(top[0])+": "+money(top[1]):"No hay egresos cargados."}</div><div><b>Egresos / ingresos</b>${ratio===null?"Cargá ingresos para calcularlo.":ratio+"% de los ingresos."}</div>`}
+function renderSummary(){let t=totals(moves);ri.textContent=money(t.i);ro.textContent=money(t.o);rb.textContent=money(t.b);rc.textContent=moves.length;recent.innerHTML=[...moves].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5).map(m=>`<p>${safe(m.concepto)} — ${m.fecha} <b class="${m.tipo}">${money(m.importe)}</b></p>`).join("")||'<p class="empty">Todavía no hay operaciones.</p>'}
+function render(){renderEconomy();renderStats();renderSummary()}
+form.addEventListener("submit",async e=>{e.preventDefault();let d=new FormData(form),m=Object.fromEntries(d);m.importe=Number(m.importe);try{moves=await window.gestion.agregar(m);form.reset();date.value=todayStr;message.textContent="Movimiento guardado correctamente.";render()}catch(err){message.textContent=err.message}});
+rows.addEventListener("click",async e=>{let b=e.target.closest("[data-id]");if(b&&confirm("¿Eliminar este movimiento?")){moves=await window.gestion.eliminar(b.dataset.id);render()}});
+period.addEventListener("change",renderEconomy);statsperiod.addEventListener("change",renderStats);
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==b.dataset.page);document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===b));title.textContent={economia:"Economía",estadisticas:"Estadísticas",resumen:"Resumen"}[b.dataset.page];if(b.dataset.page==="estadisticas")renderStats()}));
+document.querySelector("#focus-form").addEventListener("click",()=>{formpanel.scrollIntoView({behavior:"smooth",block:"center"});form.elements.concepto.focus()});
+(async()=>{moves=await window.gestion.listar();render()})();
