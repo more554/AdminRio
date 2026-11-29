@@ -18,5 +18,4 @@ npm start
 - IPC con `ipcRenderer.invoke()` e `ipcMain.handle()`.
 - Persistencia en `gastos.json` dentro de la carpeta `userData` de Electron.
 
-Esta demo es educativa: todavía no incluye SQLite, autenticación, copias de seguridad ni sincronización.
-# AdminRio
+no incluye  sqllite copias de seguridad ni sincronizacio
