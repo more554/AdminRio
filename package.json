@@ -1,0 +1,8 @@
+{
+  "name": "gestion-local-electron-demo",
+  "version": "1.0.0",
+  "description": "Demo inicial de Electron para registrar gastos",
+  "main": "main.cjs",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^39.0.0" }
+}

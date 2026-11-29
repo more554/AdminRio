@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión del local</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="renderer.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <nav>
+	<a class ="fecha" href=#>Lun 21 Marzo 2026</a>
+	
+	
+	</nav>
+	
+	<!--<div class="marca"><span class="marca-icono">G</span><span>GESTIÓN<br><small>DEL LOCAL</small></span></div>-->
+        <nav>
+            <a class="activo" href="#">Resumen</a>
+            <a href="#">Gastos</a>
+            <a href="#">Ventas</a>
+            <a href="#">Proveedores</a>
+            <a href="#">Empleados</a>
+        </nav>
+        <p class="sidebar-pie">DEMO DE ESCRITORIO</p>
+    </aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="sobre-titulo">PANEL PRINCIPAL</p>
+                <h1>Control de gastos</h1>
+                <p class="subtitulo">Registrá un gasto y guardalo localmente.</p>
+            </div>
+            <span class="etiqueta">DEMO ELECTRON</span>
+        </header>
+
+        <section class="resumen">
+            <article class="tarjeta tarjeta-amarilla">
+                <p>GASTOS REGISTRADOS</p>
+                <strong id="total-gastos">$ 0,00</strong>
+                <small>Acumulado de esta demo</small>
+            </article>
+            <article class="tarjeta">
+                <p>CANTIDAD DE REGISTROS</p>
+                <strong id="cantidad-gastos">0</strong>
+                <small>Movimientos guardados</small>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-titulo">
+                <div><h2>Registrar un gasto</h2><p>Los datos se guardan en un archivo local.</p></div>
+            </div>
+            <form id="form-gasto">
+                <label>Descripción
+                    <input id="descripcion" type="text" placeholder="Ej. Compra de mercadería" required maxlength="100">
+                </label>
+                <div class="campos-dobles">
+                    <label>Categoría
+                        <select id="categoria" required>
+                            <option value="">Seleccionar categoría</option>
+                            <option>Proveedor</option>
+                            <option>Alquiler</option>
+                            <option>Servicios</option>
+                            <option>Sueldos</option>
+                            <option>Otros</option>
+                        </select>
+                    </label>
+                    <label>Importe
+                        <input id="monto" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+                    </label>
+                </div>
+                <div class="acciones">
+                    <button type="submit" id="btn-guardar">Guardar gasto</button>
+                    <span id="estado" role="status">Completá los datos para comenzar.</span>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-titulo">
+                <div><h2>Últimos movimientos</h2><p>Registros almacenados en esta computadora.</p></div>
+                <button class="secundario" id="btn-actualizar" type="button">Actualizar</button>
+            </div>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead><tr><th>Descripción</th><th>Categoría</th><th>Fecha</th><th class="derecha">Importe</th></tr></thead>
+                    <tbody id="lista-gastos"><tr><td colspan="4" class="vacio">Todavía no hay gastos registrados.</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+        <footer>Proyecto de práctica · Electron + HTML + CSS + JavaScript</footer>
+    </main>
+</body>
+</html>
