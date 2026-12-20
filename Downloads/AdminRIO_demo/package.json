@@ -1,0 +1,36 @@
+{
+  "name": "gestion-local-electron-demo",
+  "author": "none",
+  "version": "1.0.0",
+  "description": "Sistema local de gestión comercial con Electron y SQLite",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "nodemon --ext js,cjs,css,html,sql --exec electron .",
+    "check": "find electron src -type f \\( -name \"*.js\" -o -name \"*.cjs\" \\) -exec node --check {} \\;",
+    "postinstall": "electron-builder install-app-deps",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.adminrio.myapp",
+    "productName": "AdminRio",
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^25.1.8",
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  }
+}

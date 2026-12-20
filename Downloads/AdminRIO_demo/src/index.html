@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4CBF1B">
+  <title>Gestión del local</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="renderer.js" defer></script>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+
+  
+  
+	<style>
+    .material-icons {
+      font-size: 32px;
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+      
+    <a class="brand" href="#inicio"><span>ADMIN<small>Rio juamento 1034</small></span></a>
+    <nav id="navegacion">
+      <a class="activo" href="#inicio" data-vista="inicio">Inicio</a>
+      <a href="#cobrar" data-vista="cobrar">Cobrar</a>
+      <a href="#gastos" data-vista="gastos">Gastos</a>
+      <a href="#ventas" data-vista="ventas">Ventas</a>
+      <a href="#proveedores" data-vista="proveedores">Proveedores</a>
+      <a href="#empleados" data-vista="empleados">Empleados</a>
+      <a href="#sueldos" data-vista="sueldos">Sueldos</a>
+      <a href="#productos" data-vista="productos">Productos y stock</a>
+      <a href="#estadisticas" data-vista="estadisticas">Estadísticas</a>
+    </nav>
+    <button id="btn-backup" class="sidebar-action">Crear copia de seguridad</button>
+    <small class="sidebar-footer">ADMINISTRACIÓN LOCAL</small>
+  </aside>
+    <div class="topnav">
+ 
+	<input type="text" pleceholder="Busca algo en el sistema">
+      </div>
+
+  <main class="contenido">
+      
+    
+	  
+    <header class="page-header"><div><p class="eyebrow"></p><h1 id="titulo-vista">Resumen general</h1><p id="subtitulo-vista">Actividad y movimientos del negocio.</p></div><span id="fecha-hoy" class="date-chip"></span></header>
+
+    <section class="vista activa" id="vista-inicio">
+      <div class="cards four">
+        <article class="metric metric-green"><span>VENTAS DE HOY</span><strong id="inicio-ventas">$ 0</strong><small id="inicio-cantidad-ventas">0 registros</small></article>
+        <article class="metric"><span>GASTOS DE HOY</span><strong id="inicio-gastos">$ 0</strong><small id="inicio-cantidad-gastos">0 registros</small></article>
+        <article class="metric"><span>BALANCE DEL DÍA</span><strong id="inicio-balance">$ 0</strong><small>Ventas menos gastos</small></article>
+        <article class="metric"><span>EMPLEADOS ACTIVOS</span><strong id="inicio-empleados">0</strong><small>Personal registrado</small></article>
+      </div>
+      <section class="panel"><div class="panel-head"><div><h2>Movimientos del día</h2><p>Ventas y gastos registrados en la fecha actual.</p></div><button class="btn secondary" data-ir="estadisticas">Ver estadísticas</button></div><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Detalle</th><th>Fecha</th><th class="right">Importe</th></tr></thead><tbody id="inicio-movimientos"><tr><td colspan="4" class="empty">Cargando...</td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="vista" id="vista-gastos">
+      <div class="cards two"><article class="metric metric-green"><span>TOTAL DE GASTOS</span><strong id="total-gastos">$ 0</strong><small>Según el filtro aplicado</small></article><article class="metric"><span>MOVIMIENTOS</span><strong id="cantidad-gastos">0</strong><small>Gastos registrados</small></article></div>
+      <section class="panel"><div class="panel-head"><div><h2>Registrar gasto</h2><p>Asociá el gasto con el proveedor y el empleado que lo registró.</p></div><button class="btn secondary" id="btn-importar-gastos">Importar CSV</button></div>
+        <form id="form-gasto" class="form-grid">
+          <label class="span-2">Descripción<input id="descripcion" maxlength="120" required placeholder="Compra de mercadería"></label>
+          <label>Categoría<select id="categoria" required><option value="">Seleccionar</option><option>Proveedor</option><option>Alquiler</option><option>Servicios</option><option>Sueldos</option><option>Impuestos</option><option>Mantenimiento</option><option>Otros</option></select></label>
+          <label>Importe<input id="monto" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+          <label>Proveedor<select id="proveedor-gasto"><option value="">Sin proveedor asociado</option></select></label>
+          <label>Empleado que registró<select id="empleado-gasto"><option value="">Sin asignar</option></select></label>
+          <label>Fecha<input id="fecha-gasto" type="date" required></label>
+          <div class="form-actions span-2"><button class="btn" type="submit">Guardar gasto</button><span id="estado-gasto" class="status"></span></div>
+        </form>
+      </section>
+      <section class="panel"><div class="panel-head"><div><h2>Historial de gastos</h2><p>Consultá los movimientos por período.</p></div><button class="btn secondary" id="btn-recargar-gastos">Actualizar</button></div><div class="filters"><label>Desde<input id="gastos-desde" type="date"></label><label>Hasta<input id="gastos-hasta" type="date"></label><button class="btn secondary" id="btn-filtrar-gastos">Filtrar</button><button class="btn ghost" id="btn-limpiar-filtro-gastos">Limpiar</button></div><div class="table-wrap"><table><thead><tr><th>Descripción</th><th>Categoría</th><th>Proveedor</th><th>Empleado</th><th>Fecha</th><th class="right">Importe</th></tr></thead><tbody id="lista-gastos"><tr><td colspan="6" class="empty">Todavía no hay gastos.</td></tr></tbody></table></div></section>
+      <p class="hint">Formato CSV para importar: fecha, descripcion, categoria, monto. Columnas opcionales: proveedor_id, empleado_id.</p>
+    </section>
+
+
+
+
+
+    <section class="vista" id="vista-ventas">
+      <div class="cards two"><article class="metric metric-green"><span>VENTAS DE HOY</span><strong id="ventas-hoy-total">$ 0</strong><small id="ventas-hoy-cantidad">0 registros</small></article><article class="metric"><span>TOTAL DEL PERÍODO</span><strong id="ventas-periodo-total">$ 0</strong><small>Según el historial visible</small></article></div>
+      
+      <section class="panel"><div class="panel-head"><div><h2>Historial de ventas</h2><p>Ventas individuales registradas.</p></div></div><div class="filters"><label>Desde<input id="ventas-desde" type="date"></label><label>Hasta<input id="ventas-hasta" type="date"></label><button class="btn secondary" id="btn-filtrar-ventas">Filtrar</button></div><p id="estado-venta" class="status"></p><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Origen</th><th>Observaciones</th><th>Líneas</th><th class="right">Importe</th><th class="right">Recibido</th><th class="right">Vuelto</th></tr></thead><tbody id="lista-ventas"><tr><td colspan="7" class="empty">Todavía no hay ventas.</td></tr></tbody></table></div></section>
+    </section>
+
+    
+<section class="vista" id="vista-cobrar">
+  <div class="cobrar-layout">
+    <div class="cobrar-principal">
+      <form id="form-item-rapido" class="entrada-rapida">
+        <label>Descripción (opcional)
+          <input id="cobro-descripcion" type="text" maxlength="100" placeholder="Artículo / concepto">
+	
+        </label>
+        <label class="cantidad-rapida">Cantidad
+          <input id="cobro-cantidad" type="number" min="1" step="1" value="1" required>
+        </label>
+        <label>Precio unitario
+          <input id="cobro-precio" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+        </label>
+        <button class="btn" type="submit" id="agregar-item">Agregar</button>
+      </form>
+
+      <div class="tabla-productos">
+        <table>
+          <thead><tr><th>#</th><th>Descripción</th><th>Cantidad</th><th>Unitario</th><th>Importe</th></tr></thead>
+          <tbody id="productos-venta"></tbody>
+        </table>
+       
+      </div>
+
+      <div class="acciones-productos">
+        <div class="acciones-grupo">
+          <button type="button" id="quitar-btn" class="btn-secundario">Quitar línea</button>
+          <button type="button" id="cambiar-btn" class="btn-secundario">Cambiar cantidad</button>
+          <button type="button" id="precio-btn" class="btn-secundario">Cambiar precio</button>
+        </div>
+        <button type="button" id="limpiar-venta" class="btn-secundario">Vaciar venta</button>
+      </div>
+    </div>
+
+    <aside class="cobrar-lateral">
+      <div class="resumen-venta">
+        <div class="resumen-linea"><span>Artículos</span><strong id="cantidad-lineas">0</strong></div>
+        <div class="resumen-total"><span>TOTAL</span><strong id="total">$ 0,00</strong></div>
+      </div>
+      <button type="button" class="btn-cobrar" id="cobrar-btn">F2 - COBRAR</button>
+      <button type="button" class="btn-nueva-venta" id="nueva-venta">F4 - Nueva venta</button>
+      
+      <div class="categorias">
+  <button type="button" id="Almacen" data-rubro="Almacén">Almacén</button>
+  <button type="button" id="Fiambreria" data-rubro="Fiambrería">Fiambrería</button>
+  <button type="button" id="Carniceria" data-rubro="Carnicería">Carnicería</button>
+  <button type="button" id="Verduleria" data-rubro="Verdulería">Verdulería</button>
+  <button type="button" id="Bebidas" data-rubro="Bebidas">Bebidas</button>
+  <button type="button" id="Alcohol" data-rubro="Alcohol">Alcohol</button>
+</div>
+
+     
+    </aside>
+  </div>
+
+  <div class="datos-comprobante">
+    <h3>Datos de la venta</h3>
+    <div class="comprobante-campos">
+      <div class="campo-comprobante"><label for="fecha-comprobante">Fecha</label><input type="date" id="fecha-comprobante"></div>
+      <div class="campo-comprobante"><label for="tipo-comprobante">Tipo</label><select id="tipo-comprobante"><option value="Venta mostrador">Venta mostrador</option><option value="Ticket">Ticket</option></select></div>
+      <div class="campo-comprobante"><label for="numero-comprobante">Nro. / Referencia</label><input type="text" id="numero-comprobante" placeholder="Opcional"></div>
+    </div>
+    <div class="campo-observaciones"><label for="observaciones-venta">Observaciones</label><textarea id="observaciones-venta" rows="2" placeholder="Observaciones opcionales..."></textarea></div>
+  </div>
+
+  <dialog id="dialogo-cobro" class="dialogo-cobro">
+    <form method="dialog" id="form-cobro">
+      <div class="dialogo-cabecera"><div><p class="eyebrow">FINALIZAR OPERACIÓN</p><h2> cobrar venta</h2></div><button type="button" class="cerrar-dialogo" id="cerrar-cobro" aria-label="Cerrar">×</button></div>
+      <div class="dialogo-total"><span>Total a cobrar</span><strong id="cobro-total-dialogo">$ 0,00</strong></div>
+      <label class="campo-recibido">Dinero recibido
+        <input id="dinero-recibido" type="number" min="0" step="0.01" placeholder="Ingresar importe" required>
+      </label>
+    
+    
+<div class="medios-pago">
+    <button type="button" data-pago="Efectivo">Efectivo</button>
+    <button type="button" data-pago="Tarjeta">Tarjeta</button>
+    <button type="button" data-pago="Billetera virtual">Billetera virtual</button>
+</div>
+      
+      
+      <div class="acciones-efectivo"><button type="button" id="importe-exacto" class="btn-secundario">Importe exacto</button><button type="button" id="limpiar-recibido" class="btn-secundario">Limpiar</button></div>
+      <div class="vuelto-panel"><span id="estado-pago">Dinero a recibir</span><strong id="vuelto-cobro">$ 0,00</strong></div>
+      <p id="mensaje-cobro" class="mensaje-cobro" aria-live="polite"></p>
+      <div class="dialogo-acciones"><button type="button" id="cancelar-cobro" class="btn-secundario">Cancelar</button><button type="submit" id="confirmar-cobro" class="btn" disabled>Confirmar cobro</button></div>
+    </form>
+  </dialog>
+</section>
+
+    <section class="vista" id="vista-empleados">
+      <section class="panel"><div class="panel-head"><div><h2 id="titulo-form-empleado">Registrar empleado</h2><p>Datos personales, contacto y situación laboral.</p></div></div><form id="form-empleado" class="form-grid"><input id="empleado-id" type="hidden"><label>Nombre<input id="empleado-nombre" required maxlength="80"></label><label>Apellido<input id="empleado-apellido" required maxlength="80"></label><label>Teléfono<input id="empleado-telefono" type="tel" maxlength="40"></label><label>Email<input id="empleado-email" type="email" maxlength="120"></label><label class="span-2">Dirección<input id="empleado-direccion" maxlength="180"></label><label>Fecha de ingreso<input id="empleado-ingreso" type="date" required></label><label>Puesto o función<input id="empleado-puesto" required maxlength="100" placeholder="Caja, reposición..."></label><label>Estado laboral<select id="empleado-estado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></label><div class="form-actions span-2"><button class="btn" type="submit" id="btn-guardar-empleado">Guardar empleado</button><button class="btn secondary" type="button" id="btn-cancelar-empleado" hidden>Cancelar edición</button><span id="estado-empleado" class="status"></span></div></form></section>
+      <section class="panel"><div class="panel-head"><div><h2>Personal registrado</h2><p>Buscá por nombre, contacto o puesto.</p></div><input id="buscar-empleado" class="search" type="search" placeholder="Buscar empleado..."></div><div id="lista-empleados" class="employee-grid"></div></section>
+    </section>
+
+    <section class="vista" id="vista-sueldos">
+      <section class="panel"><div class="panel-head"><div><h2>Registrar sueldo</h2><p>Los pagos quedan asociados al empleado y al período correspondiente.</p></div></div><form id="form-sueldo" class="form-grid"><label>Empleado<select id="sueldo-empleado" required><option value="">Seleccionar empleado</option></select></label><label>Período<input id="sueldo-periodo" type="month" required></label><label>Monto<input id="sueldo-monto" type="number" min="0.01" step="0.01" required></label><label>Estado<select id="sueldo-estado"><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option></select></label><label>Fecha de pago<input id="sueldo-fecha-pago" type="date"></label><label>Observaciones<input id="sueldo-observaciones" maxlength="180"></label><div class="form-actions span-2"><button class="btn" type="submit">Guardar registro</button><span id="estado-sueldo" class="status"></span></div></form></section>
+      <section class="panel"><div class="panel-head"><div><h2>Historial de sueldos</h2><p>Pagos realizados y pendientes.</p></div></div><div class="table-wrap"><table><thead><tr><th>Empleado</th><th>Período</th><th>Fecha de pago</th><th>Estado</th><th class="right">Monto</th><th>Acción</th></tr></thead><tbody id="lista-sueldos"></tbody></table></div></section>
+    </section>
+
+    <section class="vista" id="vista-proveedores">
+      <section class="panel"><div class="panel-head"><div><h2 id="titulo-form-proveedor">Registrar proveedor</h2><p>Datos de contacto del proveedor.</p></div></div><form id="form-proveedor" class="form-grid"><input id="proveedor-id" type="hidden"><label>Nombre<input id="proveedor-nombre" required maxlength="120"></label><label>Teléfono<input id="proveedor-telefono" type="tel" maxlength="40"></label><label>Email<input id="proveedor-email" type="email" maxlength="120"></label><label>Dirección<input id="proveedor-direccion" maxlength="180"></label><div class="form-actions span-2"><button class="btn" type="submit">Guardar proveedor</button><button class="btn secondary" id="btn-cancelar-proveedor" type="button" hidden>Cancelar</button><span id="estado-proveedor" class="status"></span></div></form></section>
+      <section class="panel"><div class="panel-head"><div><h2>Proveedores</h2><p>Datos, pedidos y movimientos relacionados.</p></div><input id="buscar-proveedor" class="search" type="search" placeholder="Nombre, teléfono o email"></div><div id="lista-proveedores" class="supplier-grid"></div></section>
+    </section>
+
+    <section class="vista" id="vista-productos">
+      <section class="panel"><div class="panel-head"><div><h2>Registrar producto</h2><p>Controlá precios y existencias.</p></div></div><form id="form-producto" class="form-grid"><label>Nombre<input id="producto-nombre" required maxlength="120"></label><label>Categoría<input id="producto-categoria" maxlength="80"></label><label>Código<input id="producto-codigo" maxlength="60"></label><label>Precio de compra<input id="producto-compra" type="number" min="0" step="0.01" value="0" required></label><label>Precio de venta<input id="producto-venta" type="number" min="0" step="0.01" value="0" required></label><label>Stock inicial<input id="producto-stock" type="number" min="0" step="0.01" value="0" required></label><label>Stock mínimo<input id="producto-minimo" type="number" min="0" step="0.01" value="0" required></label><div class="form-actions span-2"><button class="btn" type="submit">Guardar producto</button><span id="estado-producto" class="status"></span></div></form></section>
+      <section class="panel"><div class="panel-head"><div><h2>Inventario</h2><p>Productos y alertas de stock bajo.</p></div></div><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Stock mínimo</th><th>Precio venta</th><th>Movimiento</th></tr></thead><tbody id="lista-productos"></tbody></table></div></section>
+    </section>
+
+    <section class="vista" id="vista-estadisticas">
+      <section class="panel"><div class="panel-head"><div><h2>Resumen por fecha</h2><p>Comparación de ventas y gastos del día seleccionado.</p></div><label>Fecha<input id="estadistica-fecha" type="date"></label></div><div class="cards three"><article class="metric metric-green"><span>VENTAS</span><strong id="stats-ventas">$ 0</strong></article><article class="metric"><span>GASTOS</span><strong id="stats-gastos">$ 0</strong></article><article class="metric"><span>BALANCE</span><strong id="stats-balance">$ 0</strong></article></div><p id="stats-detalle" class="hint"></p></section>
+      <section class="panel"><div class="panel-head"><div><h2>Movimientos del día</h2><p>Detalle de operaciones registradas.</p></div></div><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Descripción</th><th>Fecha</th><th class="right">Importe</th></tr></thead><tbody id="stats-movimientos"></tbody></table></div></section>
+    </section>
+    <footer>Gestión del local · Datos almacenados localmente en SQLite</footer>
+  </main>
+</body>
+</html>

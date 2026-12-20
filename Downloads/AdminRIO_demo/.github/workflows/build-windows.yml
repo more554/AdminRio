@@ -1,0 +1,33 @@
+name: Build Windows Executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias (compila better-sqlite3 para Windows)
+        run: npm install
+
+      - name: Empaquetar aplicación (.exe)
+        run: npm run dist
+
+      - name: Subir el .exe generado para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdminRio-Windows
+          path: |
+            dist/*.exe
+          if-no-files-found: error
